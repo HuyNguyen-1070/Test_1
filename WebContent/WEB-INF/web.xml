@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<beans xmlns="http://www.springframework.org/schema/beans"
+       xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+       xmlns:context="http://www.springframework.org/schema/context"
+       xmlns:mvc="http://www.springframework.org/schema/mvc"
+       xmlns:tx="http://www.springframework.org/schema/tx"
+       xsi:schemaLocation="
+        http://www.springframework.org/schema/beans 
+        http://www.springframework.org/schema/beans/spring-beans.xsd
+        http://www.springframework.org/schema/context 
+        http://www.springframework.org/schema/context/spring-context.xsd
+        http://www.springframework.org/schema/mvc 
+        http://www.springframework.org/schema/mvc/spring-mvc.xsd
+        http://www.springframework.org/schema/tx 
+        http://www.springframework.org/schema/tx/spring-tx.xsd">
+
+    <!-- 1. Quét Component (Controller, Service, DAO) -->
+    <context:component-scan base-package="com.example.project" /> 
+    
+    <!-- 2. Hỗ trợ các annotation như @Controller và Data Binding -->
+    <mvc:annotation-driven/>
+
+    <!-- 3. Cấu hình ViewResolver (Chuyển tên logic sang đường dẫn vật lý JSP) -->
+    <bean class="org.springframework.web.servlet.view.InternalResourceViewResolver">
+        <property name="prefix" value="/WEB-INF/views/" />
+        <property name="suffix" value=".jsp" />
+    </bean>
+
+    <!-- 4. Cấu hình DataSource (Kết nối DB) -->
+    <bean id="dataSource" class="org.springframework.jdbc.datasource.DriverManagerDataSource">
+        <property name="driverClassName" value="com.mysql.cj.jdbc.Driver" />
+        <!-- LƯU Ý: NHỚ ĐIỀN ĐÚNG TÊN CƠ SỞ DỮ LIỆU CỦA BẠN -->
+        <property name="url" value="jdbc:mysql://localhost:3306/YOUR_DATABASE_NAME?serverTimezone=UTC" /> 
+        <property name="username" value="root" />
+        <property name="password" value="" />
+    </bean>
+
+    <!-- 5. Bean JdbcTemplate (Sử dụng trong DAO) -->
+    <bean id="jdbcTemplate" class="org.springframework.jdbc.core.JdbcTemplate">
+        <property name="dataSource" ref="dataSource" />
+    </bean>
+
+    <!-- 6. Quản lý giao dịch (Transaction Manager) -->
+    <bean id="transactionManager" class="org.springframework.jdbc.datasource.DataSourceTransactionManager">
+        <property name="dataSource" ref="dataSource" />
+    </bean>
+
+    <!-- 7. Kích hoạt giao dịch dựa trên Annotation (@Transactional) -->
+    <tx:annotation-driven transaction-manager="transactionManager" />
+
+    <!-- 8. Cấu hình static resources (CSS, JS, Images) -->
+    <mvc:resources mapping="/resources/**" location="/resources/" />
+    
+</beans>
